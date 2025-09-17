@@ -2,7 +2,14 @@
 // import { useLoader } from '@react-three/fiber'
 // import { TextureLoader } from 'three'
 
-export function Frames() {
+import type { Painting } from './PaintingCollection'
+
+interface FramesProps {
+  paintings: Painting[]
+  onPaintingHang: (paintingId: string, framePosition: [number, number, number]) => void
+}
+
+export function Frames({ paintings }: FramesProps) {
   // ========================================
   // TEXTURE LOADING INSTRUCTIONS
   // ========================================
@@ -30,10 +37,16 @@ export function Frames() {
   // ========================================
 
   // Frame component for individual paintings
-  const Frame = ({ position, rotation, size = [2, 2.5] }: { 
+  const Frame = ({ 
+    position, 
+    rotation, 
+    size = [2, 2.5], 
+    hungPainting 
+  }: { 
     position: [number, number, number], 
     rotation: [number, number, number], 
-    size?: [number, number] 
+    size?: [number, number],
+    hungPainting?: Painting
   }) => {
     return (
       <group position={position} rotation={rotation}>
@@ -49,38 +62,113 @@ export function Frames() {
           <meshStandardMaterial color="#D2691E" />
         </mesh>
         
-        {/* Painting placeholder - THIS IS WHERE YOU ADD YOUR TEXTURE */}
-        <mesh position={[0, 0, 0.11]}>
+        {/* Hung painting or placeholder */}
+        <mesh position={[0, 0, 0.11]} castShadow receiveShadow>
           <planeGeometry args={[size[0], size[1]]} />
-          {/* REPLACE THIS LINE WITH YOUR TEXTURE: */}
-          <meshStandardMaterial color="#f0f0f0" />
-          {/* EXAMPLE WITH TEXTURE: */}
-          {/* <meshStandardMaterial map={paintingTexture} /> */}
+          {hungPainting ? (
+            <meshStandardMaterial 
+              color={hungPainting.color}
+              emissive={hungPainting.color}
+              emissiveIntensity={0.1}
+            />
+          ) : (
+            <meshStandardMaterial color="#f0f0f0" />
+          )}
+        </mesh>
+
+        {/* Hanging hook */}
+        <mesh position={[0, size[1]/2 + 0.1, 0.05]}>
+          <cylinderGeometry args={[0.05, 0.05, 0.1, 8]} />
+          <meshStandardMaterial color="#8B4513" />
         </mesh>
       </group>
+    )
+  }
+
+  // Get hung paintings by their position
+  const getHungPainting = (framePosition: [number, number, number]) => {
+    return paintings.find(p => p.hung && 
+      Math.abs(p.position[0] - framePosition[0]) < 0.1 &&
+      Math.abs(p.position[1] - framePosition[1]) < 0.1 &&
+      Math.abs(p.position[2] - framePosition[2]) < 0.1
     )
   }
 
   return (
     <group>
       {/* Back Wall Paintings */}
-      <Frame position={[-6, 1.5, -4.99]} rotation={[0, 0, 0]} size={[2, 2.5]} />
-      <Frame position={[-2, 1.5, -4.99]} rotation={[0, 0, 0]} size={[2, 2.5]} />
-      <Frame position={[2, 1.5, -4.99]} rotation={[0, 0, 0]} size={[2, 2.5]} />
-      <Frame position={[6, 1.5, -4.99]} rotation={[0, 0, 0]} size={[2, 2.5]} />
+      <Frame 
+        position={[-6, 1.5, -4.99]} 
+        rotation={[0, 0, 0]} 
+        size={[2, 2.5]} 
+        hungPainting={getHungPainting([-6, 1.5, -4.99])}
+      />
+      <Frame 
+        position={[-2, 1.5, -4.99]} 
+        rotation={[0, 0, 0]} 
+        size={[2, 2.5]} 
+        hungPainting={getHungPainting([-2, 1.5, -4.99])}
+      />
+      <Frame 
+        position={[2, 1.5, -4.99]} 
+        rotation={[0, 0, 0]} 
+        size={[2, 2.5]} 
+        hungPainting={getHungPainting([2, 1.5, -4.99])}
+      />
+      <Frame 
+        position={[6, 1.5, -4.99]} 
+        rotation={[0, 0, 0]} 
+        size={[2, 2.5]} 
+        hungPainting={getHungPainting([6, 1.5, -4.99])}
+      />
       
       {/* Left Wall Paintings */}
-      <Frame position={[-9.99, 1.5, -2]} rotation={[0, Math.PI / 2, 0]} size={[1.5, 2]} />
-      <Frame position={[-9.99, 1.5, 2]} rotation={[0, Math.PI / 2, 0]} size={[1.5, 2]} />
+      <Frame 
+        position={[-9.99, 1.5, -2]} 
+        rotation={[0, Math.PI / 2, 0]} 
+        size={[1.5, 2]} 
+        hungPainting={getHungPainting([-9.99, 1.5, -2])}
+      />
+      <Frame 
+        position={[-9.99, 1.5, 2]} 
+        rotation={[0, Math.PI / 2, 0]} 
+        size={[1.5, 2]} 
+        hungPainting={getHungPainting([-9.99, 1.5, 2])}
+      />
       
       {/* Right Wall Paintings */}
-      <Frame position={[9.99, 1.5, -2]} rotation={[0, -Math.PI / 2, 0]} size={[1.5, 2]} />
-      <Frame position={[9.99, 1.5, 2]} rotation={[0, -Math.PI / 2, 0]} size={[1.5, 2]} />
+      <Frame 
+        position={[9.99, 1.5, -2]} 
+        rotation={[0, -Math.PI / 2, 0]} 
+        size={[1.5, 2]} 
+        hungPainting={getHungPainting([9.99, 1.5, -2])}
+      />
+      <Frame 
+        position={[9.99, 1.5, 2]} 
+        rotation={[0, -Math.PI / 2, 0]} 
+        size={[1.5, 2]} 
+        hungPainting={getHungPainting([9.99, 1.5, 2])}
+      />
       
       {/* Front Wall Paintings */}
-      <Frame position={[-4, 1.5, 4.99]} rotation={[0, Math.PI, 0]} size={[2, 2.5]} />
-      <Frame position={[0, 1.5, 4.99]} rotation={[0, Math.PI, 0]} size={[2, 2.5]} />
-      <Frame position={[4, 1.5, 4.99]} rotation={[0, Math.PI, 0]} size={[2, 2.5]} />
+      <Frame 
+        position={[-4, 1.5, 4.99]} 
+        rotation={[0, Math.PI, 0]} 
+        size={[2, 2.5]} 
+        hungPainting={getHungPainting([-4, 1.5, 4.99])}
+      />
+      <Frame 
+        position={[0, 1.5, 4.99]} 
+        rotation={[0, Math.PI, 0]} 
+        size={[2, 2.5]} 
+        hungPainting={getHungPainting([0, 1.5, 4.99])}
+      />
+      <Frame 
+        position={[4, 1.5, 4.99]} 
+        rotation={[0, Math.PI, 0]} 
+        size={[2, 2.5]} 
+        hungPainting={getHungPainting([4, 1.5, 4.99])}
+      />
     </group>
   )
 }

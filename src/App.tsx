@@ -3,9 +3,26 @@ import { Flashlight } from './components/Flashlight'
 import { PlayerControls } from './components/PlayerControls'
 import { GalleryRoom } from './components/GalleryRoom'
 import { Frames } from './components/Frames'
+import { OutdoorArea } from './components/OutdoorArea'
+import { ScavengerHunt } from './components/ScavengerHunt'
+import { ProgressUI } from './components/ProgressUI'
+import { usePaintingCollection } from './components/PaintingCollection'
+import type { Painting } from './components/PaintingCollection'
 import { Suspense, useState } from 'react'
 
-function Scene({ flashlightOn, onFlashlightChange }: { flashlightOn: boolean, onFlashlightChange: (isOn: boolean) => void }) {
+function Scene({ 
+  flashlightOn, 
+  onFlashlightChange, 
+  paintings, 
+  onPaintingFound, 
+  onPaintingHang 
+}: { 
+  flashlightOn: boolean, 
+  onFlashlightChange: (isOn: boolean) => void,
+  paintings: Painting[],
+  onPaintingFound: (painting: Painting) => void,
+  onPaintingHang: (paintingId: string, framePosition: [number, number, number]) => void
+}) {
   return (
     <>
       {/* Ambient light that responds to flashlight state */}
@@ -20,14 +37,39 @@ function Scene({ flashlightOn, onFlashlightChange }: { flashlightOn: boolean, on
       {/* Gallery room structure */}
       <GalleryRoom />
       
-      {/* Painting frames */}
-      <Frames />
+      {/* Outdoor exploration area */}
+      <OutdoorArea paintings={paintings} onPaintingFound={onPaintingFound} />
+      
+      {/* Painting frames with hanging system */}
+      <Frames paintings={paintings} onPaintingHang={onPaintingHang} />
+      
+      {/* Scavenger hunt mechanics */}
+      <ScavengerHunt onPaintingFound={onPaintingFound} onPaintingHang={onPaintingHang} />
     </>
   )
 }
 
 function App() {
   const [flashlightOn, setFlashlightOn] = useState(false)
+  const {
+    paintings,
+    inventory,
+    foundCount,
+    hungCount,
+    totalPaintings,
+    findPainting,
+    addToInventory,
+    hangPainting
+  } = usePaintingCollection()
+
+  const handlePaintingFound = (painting: Painting) => {
+    findPainting(painting.id)
+    addToInventory(painting)
+  }
+
+  const handlePaintingHang = (paintingId: string, framePosition: [number, number, number]) => {
+    hangPainting(paintingId, framePosition)
+  }
 
   return (
     <div style={{ width: '100vw', height: '100vh', margin: 0, padding: 0, overflow: 'hidden' }}>
@@ -38,7 +80,13 @@ function App() {
         style={{ background: '#000000' }}
       >
         <Suspense fallback={null}>
-          <Scene flashlightOn={flashlightOn} onFlashlightChange={setFlashlightOn} />
+          <Scene 
+            flashlightOn={flashlightOn} 
+            onFlashlightChange={setFlashlightOn}
+            paintings={paintings}
+            onPaintingFound={handlePaintingFound}
+            onPaintingHang={handlePaintingHang}
+          />
         </Suspense>
       </Canvas>
       
@@ -57,8 +105,13 @@ function App() {
           zIndex: 1000,
           pointerEvents: 'none'
         }}>
-          <div style={{ marginBottom: '20px' }}>You need light to see</div>
-          <div style={{ fontSize: '24px', fontWeight: 'normal' }}>Press click to turn on the flashlight</div>
+          <div style={{ marginBottom: '20px' }}>Art Gallery Scavenger Hunt</div>
+          <div style={{ fontSize: '24px', fontWeight: 'normal', marginBottom: '15px' }}>
+            Find the lost paintings and restore the gallery!
+          </div>
+          <div style={{ fontSize: '18px', fontWeight: 'normal' }}>
+            Press click to turn on the flashlight and begin
+          </div>
         </div>
       )}
 
@@ -77,7 +130,8 @@ function App() {
           <div>Click to lock pointer</div>
           <div>Arrow keys to move, mouse to look around</div>
           <div>Click to toggle flashlight on/off</div>
-          <div>Explore the art gallery with your flashlight</div>
+          <div>Click on glowing paintings to collect them</div>
+          <div>Click on empty frames to hang paintings</div>
         </div>
       )}
 
@@ -109,6 +163,16 @@ function App() {
           <span>Flashlight: {flashlightOn ? 'ON' : 'OFF'}</span>
         </div>
       </div>
+
+      {/* Progress UI */}
+      <ProgressUI 
+        paintings={paintings}
+        inventory={inventory}
+        foundCount={foundCount}
+        hungCount={hungCount}
+        totalPaintings={totalPaintings}
+        flashlightOn={flashlightOn}
+      />
     </div>
   )
 }

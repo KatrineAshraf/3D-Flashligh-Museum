@@ -91,19 +91,19 @@ export function PlayerControls() {
       // Calculate new position
       const newPosition = currentPosition.clone().add(moveVector)
       
-      // Gallery room boundaries (20x10 units, centered at origin)
-      const roomWidth = 20
-      const roomDepth = 10
+      // Expanded boundaries for scavenger hunt (allow exploration outside gallery)
+      const worldWidth = 50
+      const worldDepth = 50
       const wallBuffer = 0.5 // Distance from wall to prevent clipping
       
       // Check boundaries and constrain movement
       const constrainedX = Math.max(
-        -roomWidth/2 + wallBuffer, 
-        Math.min(roomWidth/2 - wallBuffer, newPosition.x)
+        -worldWidth/2 + wallBuffer, 
+        Math.min(worldWidth/2 - wallBuffer, newPosition.x)
       )
       const constrainedZ = Math.max(
-        -roomDepth/2 + wallBuffer, 
-        Math.min(roomDepth/2 - wallBuffer, newPosition.z)
+        -worldDepth/2 + wallBuffer, 
+        Math.min(worldDepth/2 - wallBuffer, newPosition.z)
       )
       
       // Apply constrained movement
