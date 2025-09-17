@@ -1,4 +1,4 @@
-import { Painting } from './PaintingCollection'
+import type { Painting } from './PaintingCollection'
 
 interface ProgressUIProps {
   paintings: Painting[]
@@ -10,12 +10,11 @@ interface ProgressUIProps {
 }
 
 export function ProgressUI({ 
-  paintings, 
   inventory, 
   foundCount, 
   hungCount, 
-  totalPaintings, 
-  flashlightOn 
+  totalPaintings,
+  flashlightOn
 }: ProgressUIProps) {
   const progressPercentage = (hungCount / totalPaintings) * 100
 
@@ -72,7 +71,7 @@ export function ProgressUI({
           maxWidth: '200px'
         }}>
           <div style={{ fontWeight: 'bold', marginBottom: '8px' }}>Inventory:</div>
-          {inventory.map((painting, index) => (
+          {inventory.map((painting) => (
             <div key={painting.id} style={{ 
               marginBottom: '4px',
               padding: '4px',

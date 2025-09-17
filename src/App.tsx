@@ -4,7 +4,7 @@ import { PlayerControls } from './components/PlayerControls'
 import { GalleryRoom } from './components/GalleryRoom'
 import { Frames } from './components/Frames'
 import { OutdoorArea } from './components/OutdoorArea'
-import { ScavengerHunt } from './components/ScavengerHunt'
+import { PaintingInteraction } from './components/PaintingInteraction'
 import { ProgressUI } from './components/ProgressUI'
 import { usePaintingCollection } from './components/PaintingCollection'
 import type { Painting } from './components/PaintingCollection'
@@ -14,14 +14,20 @@ function Scene({
   flashlightOn, 
   onFlashlightChange, 
   paintings, 
+  inventory,
   onPaintingFound, 
-  onPaintingHang 
+  onPaintingHang,
+  doorOpen,
+  onDoorToggle
 }: { 
   flashlightOn: boolean, 
   onFlashlightChange: (isOn: boolean) => void,
   paintings: Painting[],
+  inventory: Painting[],
   onPaintingFound: (painting: Painting) => void,
-  onPaintingHang: (paintingId: string, framePosition: [number, number, number]) => void
+  onPaintingHang: (paintingId: string, framePosition: [number, number, number]) => void,
+  doorOpen: boolean,
+  onDoorToggle: (isOpen: boolean) => void
 }) {
   return (
     <>
@@ -34,23 +40,29 @@ function Scene({
       {/* Player controls */}
       <PlayerControls />
       
-      {/* Gallery room structure */}
-      <GalleryRoom />
+      {/* Gallery room structure with door system */}
+      <GalleryRoom onDoorToggle={onDoorToggle} />
       
-      {/* Outdoor exploration area */}
-      <OutdoorArea paintings={paintings} onPaintingFound={onPaintingFound} />
+      {/* Outdoor exploration area - only render when door is open */}
+      {doorOpen && <OutdoorArea paintings={paintings} />}
       
       {/* Painting frames with hanging system */}
-      <Frames paintings={paintings} onPaintingHang={onPaintingHang} />
+      <Frames paintings={paintings} inventory={inventory} onPaintingHang={onPaintingHang} />
       
-      {/* Scavenger hunt mechanics */}
-      <ScavengerHunt onPaintingFound={onPaintingFound} onPaintingHang={onPaintingHang} />
+      {/* X key interaction system */}
+      <PaintingInteraction 
+        paintings={paintings}
+        inventory={inventory}
+        onPaintingFound={onPaintingFound} 
+        onPaintingHang={onPaintingHang} 
+      />
     </>
   )
 }
 
 function App() {
   const [flashlightOn, setFlashlightOn] = useState(false)
+  const [doorOpen, setDoorOpen] = useState(false)
   const {
     paintings,
     inventory,
@@ -71,6 +83,10 @@ function App() {
     hangPainting(paintingId, framePosition)
   }
 
+  const handleDoorToggle = (isOpen: boolean) => {
+    setDoorOpen(isOpen)
+  }
+
   return (
     <div style={{ width: '100vw', height: '100vh', margin: 0, padding: 0, overflow: 'hidden' }}>
       <Canvas
@@ -84,8 +100,11 @@ function App() {
             flashlightOn={flashlightOn} 
             onFlashlightChange={setFlashlightOn}
             paintings={paintings}
+            inventory={inventory}
             onPaintingFound={handlePaintingFound}
             onPaintingHang={handlePaintingHang}
+            doorOpen={doorOpen}
+            onDoorToggle={handleDoorToggle}
           />
         </Suspense>
       </Canvas>
@@ -112,6 +131,9 @@ function App() {
           <div style={{ fontSize: '18px', fontWeight: 'normal' }}>
             Press click to turn on the flashlight and begin
           </div>
+          <div style={{ fontSize: '16px', fontWeight: 'normal', marginTop: '10px' }}>
+            Use WASD to move, X key to collect and hang paintings
+          </div>
         </div>
       )}
 
@@ -128,10 +150,11 @@ function App() {
           pointerEvents: 'none'
         }}>
           <div>Click to lock pointer</div>
-          <div>Arrow keys to move, mouse to look around</div>
+          <div>WASD to move, mouse to look around</div>
           <div>Click to toggle flashlight on/off</div>
-          <div>Click on glowing paintings to collect them</div>
-          <div>Click on empty frames to hang paintings</div>
+          <div>X key to collect paintings when looking at them</div>
+          <div>X key to hang paintings when looking at empty frames</div>
+          <div>X key to open/close gallery door</div>
         </div>
       )}
 

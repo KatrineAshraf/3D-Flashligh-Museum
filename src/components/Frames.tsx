@@ -6,10 +6,11 @@ import type { Painting } from './PaintingCollection'
 
 interface FramesProps {
   paintings: Painting[]
+  inventory: Painting[]
   onPaintingHang: (paintingId: string, framePosition: [number, number, number]) => void
 }
 
-export function Frames({ paintings }: FramesProps) {
+export function Frames({ paintings, inventory }: FramesProps) {
   // ========================================
   // TEXTURE LOADING INSTRUCTIONS
   // ========================================
@@ -41,7 +42,7 @@ export function Frames({ paintings }: FramesProps) {
     position, 
     rotation, 
     size = [2, 2.5], 
-    hungPainting 
+    hungPainting
   }: { 
     position: [number, number, number], 
     rotation: [number, number, number], 
@@ -63,7 +64,11 @@ export function Frames({ paintings }: FramesProps) {
         </mesh>
         
         {/* Hung painting or placeholder */}
-        <mesh position={[0, 0, 0.11]} castShadow receiveShadow>
+        <mesh 
+          position={[0, 0, 0.11]} 
+          castShadow 
+          receiveShadow
+        >
           <planeGeometry args={[size[0], size[1]]} />
           {hungPainting ? (
             <meshStandardMaterial 
@@ -72,7 +77,11 @@ export function Frames({ paintings }: FramesProps) {
               emissiveIntensity={0.1}
             />
           ) : (
-            <meshStandardMaterial color="#f0f0f0" />
+            <meshStandardMaterial 
+              color={inventory.length > 0 ? "#e0e0e0" : "#f0f0f0"}
+              emissive={inventory.length > 0 ? "#ffff00" : undefined}
+              emissiveIntensity={inventory.length > 0 ? 0.1 : undefined}
+            />
           )}
         </mesh>
 

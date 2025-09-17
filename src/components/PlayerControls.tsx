@@ -4,10 +4,10 @@ import { PointerLockControls } from '@react-three/drei'
 import * as THREE from 'three'
 
 const keys = {
-  up: false,
-  left: false,
-  down: false,
-  right: false,
+  w: false,
+  a: false,
+  s: false,
+  d: false,
 }
 
 export function PlayerControls() {
@@ -17,34 +17,34 @@ export function PlayerControls() {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       switch (event.code) {
-        case 'ArrowUp':
-          keys.up = true
+        case 'KeyW':
+          keys.w = true
           break
-        case 'ArrowLeft':
-          keys.left = true
+        case 'KeyA':
+          keys.a = true
           break
-        case 'ArrowDown':
-          keys.down = true
+        case 'KeyS':
+          keys.s = true
           break
-        case 'ArrowRight':
-          keys.right = true
+        case 'KeyD':
+          keys.d = true
           break
       }
     }
 
     const handleKeyUp = (event: KeyboardEvent) => {
       switch (event.code) {
-        case 'ArrowUp':
-          keys.up = false
+        case 'KeyW':
+          keys.w = false
           break
-        case 'ArrowLeft':
-          keys.left = false
+        case 'KeyA':
+          keys.a = false
           break
-        case 'ArrowDown':
-          keys.down = false
+        case 'KeyS':
+          keys.s = false
           break
-        case 'ArrowRight':
-          keys.right = false
+        case 'KeyD':
+          keys.d = false
           break
       }
     }
@@ -58,10 +58,11 @@ export function PlayerControls() {
     }
   }, [])
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     if (!controlsRef.current) return
 
-    const speed = 0.1
+    // Use delta time for consistent movement speed
+    const speed = 5.0 * delta
     const direction = new THREE.Vector3()
     const right = new THREE.Vector3()
 
@@ -76,10 +77,10 @@ export function PlayerControls() {
     // Calculate movement vector
     const moveVector = new THREE.Vector3()
 
-    if (keys.up) moveVector.add(direction)
-    if (keys.down) moveVector.sub(direction)
-    if (keys.left) moveVector.sub(right)
-    if (keys.right) moveVector.add(right)
+    if (keys.w) moveVector.add(direction)
+    if (keys.s) moveVector.sub(direction)
+    if (keys.a) moveVector.sub(right)
+    if (keys.d) moveVector.add(right)
 
     // Apply movement with collision detection
     if (moveVector.length() > 0) {
@@ -91,23 +92,41 @@ export function PlayerControls() {
       // Calculate new position
       const newPosition = currentPosition.clone().add(moveVector)
       
-      // Expanded boundaries for scavenger hunt (allow exploration outside gallery)
-      const worldWidth = 50
-      const worldDepth = 50
-      const wallBuffer = 0.5 // Distance from wall to prevent clipping
+      // Gallery boundaries (inside gallery)
+      const galleryWidth = 20
+      const galleryDepth = 10
+      const wallBuffer = 0.5
       
-      // Check boundaries and constrain movement
-      const constrainedX = Math.max(
-        -worldWidth/2 + wallBuffer, 
-        Math.min(worldWidth/2 - wallBuffer, newPosition.x)
-      )
-      const constrainedZ = Math.max(
-        -worldDepth/2 + wallBuffer, 
-        Math.min(worldDepth/2 - wallBuffer, newPosition.z)
-      )
+      // Check if we're inside the gallery
+      const isInsideGallery = Math.abs(currentPosition.x) < galleryWidth/2 && Math.abs(currentPosition.z) < galleryDepth/2
       
-      // Apply constrained movement
-      camera.position.set(constrainedX, currentPosition.y, constrainedZ)
+      if (isInsideGallery) {
+        // Constrain to gallery boundaries
+        const constrainedX = Math.max(
+          -galleryWidth/2 + wallBuffer, 
+          Math.min(galleryWidth/2 - wallBuffer, newPosition.x)
+        )
+        const constrainedZ = Math.max(
+          -galleryDepth/2 + wallBuffer, 
+          Math.min(galleryDepth/2 - wallBuffer, newPosition.z)
+        )
+        
+        camera.position.set(constrainedX, currentPosition.y, constrainedZ)
+      } else {
+        // Outside gallery - allow free movement in larger area
+        const worldWidth = 200
+        const worldDepth = 200
+        const constrainedX = Math.max(
+          -worldWidth/2, 
+          Math.min(worldWidth/2, newPosition.x)
+        )
+        const constrainedZ = Math.max(
+          -worldDepth/2, 
+          Math.min(worldDepth/2, newPosition.z)
+        )
+        
+        camera.position.set(constrainedX, currentPosition.y, constrainedZ)
+      }
     }
   })
 
